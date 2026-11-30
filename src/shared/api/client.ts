@@ -16,6 +16,23 @@ const api = axios.create({
   }
 });
 
+const excludedRefreshEndpoints = [
+  '/auth/signup',
+  '/auth/verify-email',
+  '/auth/resend-otp',
+  '/auth/login',
+  '/auth/google',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/refresh-token'
+];
+
+function shouldSkipRefresh(url?: string) {
+  if (!url) return false;
+
+  return excludedRefreshEndpoints.some(endpoint => url.includes(endpoint));
+}
+
 api.interceptors.request.use(config => {
   const token = tokenStore.get();
 
@@ -36,11 +53,7 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const isRefreshRequest = originalRequest.url?.includes(
-      '/auth/refresh-token'
-    );
-
-    if (isRefreshRequest || originalRequest._retry) {
+    if (shouldSkipRefresh(originalRequest.url) || originalRequest._retry) {
       return Promise.reject(error);
     }
 
@@ -59,8 +72,6 @@ api.interceptors.response.use(
         axios.isAxiosError(refreshError) &&
         refreshError.response?.status === 401;
 
-      // Invalidate auth only when the refresh session
-      // is explicitly rejected by the backend.
       if (refreshUnauthorized) {
         useAuthStore.getState().clearAuth();
 
@@ -69,8 +80,6 @@ api.interceptors.response.use(
         }
       }
 
-      // Network errors and 5xx errors should not
-      // automatically destroy the local auth state.
       return Promise.reject(refreshError);
     }
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { authService } from '../services/auth.service';
@@ -8,6 +8,7 @@ import { useAuthStore } from '../store/auth.store';
 
 export function useLogout() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const clearAuth = useAuthStore(state => state.clearAuth);
 
@@ -16,6 +17,9 @@ export function useLogout() {
 
     onSettled: () => {
       clearAuth();
+
+      queryClient.clear();
+
       router.replace('/login');
     }
   });
