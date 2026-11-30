@@ -1,20 +1,16 @@
 import type { NextConfig } from 'next';
-
-const backendUrl = process.env.BACKEND_URL;
+import { env } from './src/shared/config/env';
 
 const nextConfig: NextConfig = {
   async rewrites() {
     return [
-      // Auth endpoints: preserve /auth path for cookie compatibility
       {
         source: '/auth/:path*',
-        destination: `${backendUrl}/auth/:path*`
+        destination: `${env.BACKEND_URL}/auth/:path*`
       },
-
-      // Other backend endpoints
       {
         source: '/api/:path*',
-        destination: `${backendUrl}/:path*`
+        destination: `${env.BACKEND_URL}/:path*`
       }
     ];
   },

@@ -2,6 +2,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { tokenStore } from './token';
 import { refreshAccessToken } from './refresh';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 type RetryConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
@@ -15,7 +16,6 @@ const api = axios.create({
   }
 });
 
-// Request interceptor
 api.interceptors.request.use(config => {
   const token = tokenStore.get();
 
@@ -26,7 +26,6 @@ api.interceptors.request.use(config => {
   return config;
 });
 
-// Response interceptor
 api.interceptors.response.use(
   response => response,
 
@@ -56,10 +55,10 @@ api.interceptors.response.use(
 
       return api(originalRequest);
     } catch (refreshError) {
-      tokenStore.clear();
+      useAuthStore.getState().clearAuth();
 
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        window.location.replace('/login');
       }
 
       return Promise.reject(refreshError);

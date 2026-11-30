@@ -43,11 +43,6 @@ export const authService = {
     return response.data;
   },
 
-  refreshToken: async (): Promise<AuthResponse> => {
-    const response = await api.post('/auth/refresh-token');
-    return response.data.data;
-  },
-
   getProfile: async (): Promise<AuthUser> => {
     const response = await api.get('/auth/profile');
     return response.data.data;

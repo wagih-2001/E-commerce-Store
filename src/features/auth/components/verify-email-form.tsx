@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 
@@ -27,7 +27,7 @@ export function VerifyEmailForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors }
   } = useForm<VerifyEmailFormValues>({
     resolver: zodResolver(verifyEmailSchema),
@@ -37,7 +37,10 @@ export function VerifyEmailForm() {
     }
   });
 
-  const email = watch('email');
+  const email = useWatch({
+    control,
+    name: 'email'
+  });
 
   useEffect(() => {
     if (initialEmail) {

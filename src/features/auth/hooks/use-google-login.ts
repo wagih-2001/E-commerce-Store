@@ -12,6 +12,7 @@ export function useGoogleLogin() {
 
   const setToken = useAuthStore(state => state.setToken);
   const setUser = useAuthStore(state => state.setUser);
+  const clearAuth = useAuthStore(state => state.clearAuth);
 
   return useMutation({
     mutationFn: (idToken: string) => authService.googleLogin({ idToken }),
@@ -24,11 +25,9 @@ export function useGoogleLogin() {
 
         setUser(user);
         router.replace('/');
-      } catch {
-        setToken(null);
-        setUser(null);
-
-        throw new Error('Failed to retrieve your profile.');
+      } catch (error) {
+        clearAuth();
+        throw error;
       }
     },
 
