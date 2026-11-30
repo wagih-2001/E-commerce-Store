@@ -24,6 +24,7 @@ export function useGoogleLogin() {
         const user = await authService.getProfile();
 
         setUser(user);
+
         router.replace('/');
       } catch (error) {
         clearAuth();

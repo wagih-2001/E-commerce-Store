@@ -13,7 +13,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
 
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
   const isInitialized = useAuthStore(state => state.isInitialized);
+
   const bootstrapError = useAuthStore(state => state.bootstrapError);
 
   useEffect(() => {

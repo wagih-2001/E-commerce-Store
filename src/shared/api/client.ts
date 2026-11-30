@@ -55,12 +55,22 @@ api.interceptors.response.use(
 
       return api(originalRequest);
     } catch (refreshError) {
-      useAuthStore.getState().clearAuth();
+      const refreshUnauthorized =
+        axios.isAxiosError(refreshError) &&
+        refreshError.response?.status === 401;
 
-      if (typeof window !== 'undefined') {
-        window.location.replace('/login');
+      // Invalidate auth only when the refresh session
+      // is explicitly rejected by the backend.
+      if (refreshUnauthorized) {
+        useAuthStore.getState().clearAuth();
+
+        if (typeof window !== 'undefined') {
+          window.location.replace('/login');
+        }
       }
 
+      // Network errors and 5xx errors should not
+      // automatically destroy the local auth state.
       return Promise.reject(refreshError);
     }
   }

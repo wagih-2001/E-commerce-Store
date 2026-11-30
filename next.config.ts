@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+
 import { env } from './src/shared/config/env';
 
 const nextConfig: NextConfig = {

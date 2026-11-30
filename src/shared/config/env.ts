@@ -1,19 +1,18 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
-  BACKEND_URL: z.string().url(),
-  NEXT_PUBLIC_API_URL: z.string().min(1)
+  BACKEND_URL: z.string().url()
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
   console.error(
-    'Invalid environment variables:',
+    'Invalid server environment variables:',
     parsedEnv.error.flatten().fieldErrors
   );
 
-  throw new Error('Invalid environment variables');
+  throw new Error('Invalid server environment variables');
 }
 
 export const env = parsedEnv.data;

@@ -18,6 +18,8 @@ export function AuthBootstrap() {
     let cancelled = false;
 
     async function initializeAuth() {
+      setBootstrapError(false);
+
       try {
         const token = await refreshAccessToken();
 
@@ -41,8 +43,6 @@ export function AuthBootstrap() {
           clearAuth();
           setBootstrapError(false);
         } else {
-          // Preserve the distinction between an expired session
-          // and a temporary network/server failure.
           setBootstrapError(true);
         }
 

@@ -14,8 +14,8 @@ export function refreshAccessToken(): Promise<string> {
       .then(response => {
         const token = response.data?.data?.accessToken;
 
-        if (!token || typeof token !== 'string') {
-          throw new Error('Invalid refresh response');
+        if (typeof token !== 'string' || !token) {
+          throw new Error('Invalid refresh token response');
         }
 
         return token;
