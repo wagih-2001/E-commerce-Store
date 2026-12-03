@@ -1,4 +1,6 @@
 import { api } from '@/shared/api';
+import type { ApiResponse } from '@/shared/api/types';
+
 import type {
   AuthResponse,
   AuthSession,
@@ -13,76 +15,99 @@ import type {
 } from '../types/auth.types';
 
 export const authService = {
-  signup: async (data: SignupDto) => {
-    const response = await api.post('/auth/signup', data);
-    return response.data;
+  signup: async (data: SignupDto): Promise<void> => {
+    await api.post<ApiResponse>('/auth/signup', data);
   },
 
-  verifyEmail: async (data: VerifyEmailDto) => {
-    const response = await api.patch('/auth/verify-email', data);
-    return response.data;
+  verifyEmail: async (data: VerifyEmailDto): Promise<void> => {
+    await api.patch<ApiResponse>('/auth/verify-email', data);
   },
 
-  resendOtp: async (data: ResendOtpDto) => {
-    const response = await api.patch('/auth/resend-otp', data);
-    return response.data;
+  resendOtp: async (data: ResendOtpDto): Promise<void> => {
+    await api.patch<ApiResponse>('/auth/resend-otp', data);
   },
 
   login: async (data: LoginDto): Promise<AuthResponse> => {
-    const response = await api.post('/auth/login', data);
-    return response.data.data;
+    const { data: response } = await api.post<ApiResponse<AuthResponse>>(
+      '/auth/login',
+      data
+    );
+
+    if (!response.data) {
+      throw new Error('Invalid login response');
+    }
+
+    return response.data;
   },
 
   googleLogin: async (data: GoogleLoginDto): Promise<AuthResponse> => {
-    const response = await api.post('/auth/google', data);
-    return response.data.data;
+    const { data: response } = await api.post<ApiResponse<AuthResponse>>(
+      '/auth/google',
+      data
+    );
+
+    if (!response.data) {
+      throw new Error('Invalid Google login response');
+    }
+
+    return response.data;
   },
 
-  logout: async () => {
-    const response = await api.post('/auth/logout');
-    return response.data;
+  logout: async (): Promise<void> => {
+    await api.post<ApiResponse>('/auth/logout');
   },
 
   getProfile: async (): Promise<AuthUser> => {
-    const response = await api.get('/auth/profile');
-    return response.data.data;
-  },
+    const { data: response } =
+      await api.get<ApiResponse<AuthUser>>('/auth/profile');
 
-  forgotPassword: async (data: ForgotPasswordDto) => {
-    const response = await api.post('/auth/forgot-password', data);
+    if (!response.data) {
+      throw new Error('Invalid profile response');
+    }
+
     return response.data;
   },
 
-  resetPassword: async (data: ResetPasswordDto) => {
-    const response = await api.post('/auth/reset-password', data);
-    return response.data;
+  forgotPassword: async (data: ForgotPasswordDto): Promise<void> => {
+    await api.post<ApiResponse>('/auth/forgot-password', data);
+  },
+
+  resetPassword: async (data: ResetPasswordDto): Promise<void> => {
+    await api.post<ApiResponse>('/auth/reset-password', data);
   },
 
   getSessions: async (): Promise<AuthSession[]> => {
-    const response = await api.get('/auth/sessions');
-    return response.data.data;
-  },
+    const { data: response } =
+      await api.get<ApiResponse<AuthSession[]>>('/auth/sessions');
 
-  logoutSession: async (sessionId: string) => {
-    const response = await api.delete(`/auth/sessions/${sessionId}`);
+    if (!response.data) {
+      throw new Error('Invalid sessions response');
+    }
+
     return response.data;
   },
 
-  logoutAll: async () => {
-    const response = await api.post('/auth/logout-all');
-    return response.data;
+  logoutSession: async (sessionId: string): Promise<void> => {
+    await api.delete<ApiResponse>(`/auth/sessions/${sessionId}`);
   },
 
-  uploadProfilePic: async (file: File) => {
+  logoutAll: async (): Promise<void> => {
+    await api.post<ApiResponse>('/auth/logout-all');
+  },
+
+  uploadProfilePic: async (file: File): Promise<AuthUser> => {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await api.patch('/auth/profile-pic', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
+    const { data: response } = await api.patch<ApiResponse<AuthUser>>(
+      '/auth/profile-pic',
+      formData
+    );
 
-    return response.data.data;
+    if (!response.data?._id) {
+      throw new Error('Invalid profile picture response');
+    }
+
+    return response.data;
   }
 };

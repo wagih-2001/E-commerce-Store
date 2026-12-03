@@ -1,3 +1,10 @@
+import { AuthGuard } from '@/features/auth/components/auth-guard';
+import { CartPageContent } from '@/features/cart/components/cart-page-content';
+
 export default function CartPage() {
-  return <div>Checkout</div>;
+  return (
+    <AuthGuard>
+      <CartPageContent />
+    </AuthGuard>
+  );
 }

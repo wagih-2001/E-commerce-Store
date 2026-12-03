@@ -10,10 +10,7 @@ type RetryConfig = InternalAxiosRequestConfig & {
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || '/api',
-  withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  withCredentials: true
 });
 
 const excludedRefreshEndpoints = [
@@ -76,7 +73,10 @@ api.interceptors.response.use(
         useAuthStore.getState().clearAuth();
 
         if (typeof window !== 'undefined') {
-          window.location.replace('/login');
+          const returnTo = `${window.location.pathname}${window.location.search}`;
+          window.location.replace(
+            `/login?returnTo=${encodeURIComponent(returnTo)}`
+          );
         }
       }
 

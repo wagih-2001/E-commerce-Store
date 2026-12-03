@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { useAuthStore } from '@/features/auth/store/auth.store';
 
@@ -11,6 +11,7 @@ interface AuthGuardProps {
 
 export function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
@@ -20,9 +21,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   useEffect(() => {
     if (isInitialized && !bootstrapError && !isAuthenticated) {
-      router.replace('/login');
+      router.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
     }
-  }, [isInitialized, bootstrapError, isAuthenticated, router]);
+  }, [isInitialized, bootstrapError, isAuthenticated, pathname, router]);
 
   if (!isInitialized) {
     return (

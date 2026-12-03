@@ -1,3 +1,5 @@
+import { OrdersPageContent } from '@/features/orders/components/orders-page-content';
+
 export default function OrdersPage() {
-  return <div>Checkout</div>;
+  return <OrdersPageContent />;
 }

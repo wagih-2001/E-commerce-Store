@@ -25,7 +25,11 @@ export function useGoogleLogin() {
 
         setUser(user);
 
-        router.replace('/');
+        const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+        const nextPath = returnTo?.startsWith('/') && !returnTo.startsWith('//')
+          ? returnTo
+          : '/';
+        router.replace(nextPath);
       } catch (error) {
         clearAuth();
         throw error;

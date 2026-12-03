@@ -32,8 +32,11 @@ export const queryKeys = {
 
   reviews: {
     all: ['reviews'] as const,
+    latest: () => [...queryKeys.reviews.all, 'latest'] as const,
     product: (productId: string) =>
-      [...queryKeys.reviews.all, 'product', productId] as const
+      [...queryKeys.reviews.all, 'product', productId] as const,
+    summary: (productId: string) =>
+      [...queryKeys.reviews.all, 'summary', productId] as const
   },
 
   coupons: {
